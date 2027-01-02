@@ -532,6 +532,8 @@ describe.skipIf(!testDatabaseUrl)("Vorsteuer mit mehreren österreichischen Sät
 
     it("A3 Freigabelauf für eine Altbuchung 7,8 % mit Leistung im Folgejahr", async () => {
       await firma("SKR03", "ist");
+      // Gebucht noch 2026: Im Jahr der Leistung stünde die Freigabe schon mit dem Beleg im Journal (spaeteresJahr)
+      vi.setSystemTime(new Date(`${HEUTE}T10:00:00Z`));
       const id = await alt({ serviceFrom: "2027-01-15", serviceTo: "2027-01-15" });
       const freigaben = await import(`${APP}/server/modules/umsatzsteuer/index.ts`);
       vi.setSystemTime(new Date("2027-01-20T10:00:00Z"));
@@ -564,6 +566,8 @@ describe.skipIf(!testDatabaseUrl)("Vorsteuer mit mehreren österreichischen Sät
 
     it("A3k Kontrolle: derselbe Lauf mit 20 %", async () => {
       await firma("SKR03", "ist");
+      // Gebucht noch 2026: Im Jahr der Leistung stünde die Freigabe schon mit dem Beleg im Journal (spaeteresJahr)
+      vi.setSystemTime(new Date(`${HEUTE}T10:00:00Z`));
       await altbestand(() => gebucht([satz(2000, 10_000, 2000)], { serviceFrom: "2027-01-15", serviceTo: "2027-01-15" }));
       const freigaben = await import(`${APP}/server/modules/umsatzsteuer/index.ts`);
       vi.setSystemTime(new Date("2027-01-20T10:00:00Z"));
@@ -581,6 +585,8 @@ describe.skipIf(!testDatabaseUrl)("Vorsteuer mit mehreren österreichischen Sät
   describe("Auswertungen über alte und neue Schlüssel", () => {
     it("die Freigabe bucht nichts, wenn eine neue Zahlung die alte Vorsteuer schon umgebucht hat", async () => {
       await firma("SKR03", "ist");
+      // Gebucht noch 2026: Im Jahr der Leistung stünde die Freigabe schon mit dem Beleg im Journal (spaeteresJahr)
+      vi.setSystemTime(new Date(`${HEUTE}T10:00:00Z`));
       const id = await altbestand(() => gebucht([satz(2000, 10_000, 2000)], { serviceFrom: "2027-01-15", serviceTo: "2027-01-15" }));
       await zahlen(id, "2026-08-03", -12_000);
       // Auf dem Zwischenkonto stehen VStAndere und VSt:2000 gegeneinander: derselbe Satz, Saldo null
